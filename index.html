@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Certificates &amp; Documents – Santanu Samanta</title>
+  <style>
+    :root {
+      --bg: #0e1118;
+      --card: #171b25;
+      --text: #e8ebf2;
+      --muted: #94a3b8;
+      --line: #242b3a;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2.5rem 1.25rem;
+    }
+    .container { max-width: 900px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+    }
+    h1 { font-size: 1.6rem; }
+    header a { color: var(--accent); text-decoration: none; font-size: 0.92rem; }
+    header a:hover { text-decoration: underline; }
+    .search {
+      width: 100%;
+      padding: 0.65rem 0.9rem;
+      margin-bottom: 1.5rem;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.8rem;
+    }
+    .card h2 { font-size: 1.05rem; color: var(--text); }
+    .meta { color: var(--muted); font-size: 0.85rem; }
+    .actions { display: flex; gap: 0.5rem; margin-top: 0.4rem; }
+    .btn {
+      flex: 1;
+      text-align: center;
+      padding: 0.45rem 0.7rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--text);
+    }
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0e1118;
+      font-weight: 600;
+    }
+    .btn:hover { opacity: 0.88; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Certificates &amp; Documents</h1>
+      <a href="https://santanusamantads.github.io/myCV/">← Back to CV</a>
+    </header>
+
+    <input id="search" class="search" type="search" placeholder="Search certificates by title, issuer, or year…">
+    <div id="grid" class="grid"></div>
+  </div>
+
+  <script>
+    const DOCS = [
+      {
+        title: "TCS iON Career Edge - Young Professional",
+        issuer: "TCS iON (Tata Consultancy Services)",
+        year: "2026",
+        file: "files/tcs-ion-career-edge.pdf"
+      },
+      {
+        title: "Data Sprint Challenge 2.0",
+        issuer: "Unstop",
+        year: "2026",
+        file: "files/data-sprint-2.0.pdf"
+      }
+    ];
+
+    const grid = document.getElementById("grid");
+    const search = document.getElementById("search");
+
+    function render(filter = "") {
+      const q = filter.toLowerCase();
+      const items = DOCS.filter(d =>
+        (d.title + " " + d.issuer + " " + d.year).toLowerCase().includes(q)
+      );
+      grid.innerHTML = items.map(d => {
+        const fullUrl = new URL(d.file, window.location.href).href;
+        return `
+          <article class="card">
+            <div>
+              <h2>${d.title}</h2>
+              <div class="meta">${d.issuer} · ${d.year}</div>
+            </div>
+            <div class="actions">
+              <a class="btn primary" href="${d.file}" target="_blank" rel="noopener">View</a>
+              <button class="btn" onclick="copyLink('${fullUrl}', this)">Copy Link</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function copyLink(url, btn) {
+      navigator.clipboard.writeText(url).then(() => {
+        const old = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => btn.textContent = old, 1500);
+      });
+    }
+
+    search.addEventListener("input", e => render(e.target.value));
+    render();
+  </script>
+</body>
+</html>
